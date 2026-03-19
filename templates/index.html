@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fraud Detection System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        .form-section {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .form-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+            font-size: 0.9em;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 0.9em;
+            transition: border-color 0.3s;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+        
+        .features-grid .input-group {
+            margin-bottom: 0;
+        }
+        
+        .features-grid label {
+            font-size: 0.85em;
+        }
+        
+        .features-grid input {
+            padding: 8px;
+            font-size: 0.85em;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 12px 20px;
+            font-size: 1em;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .submit-btn {
+            background: #667eea;
+            color: white;
+        }
+        
+        .submit-btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .reset-btn {
+            background: #e0e0e0;
+            color: #333;
+        }
+        
+        .reset-btn:hover {
+            background: #d0d0d0;
+        }
+        
+        .result-section {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            display: none;
+        }
+        
+        .result-section.show {
+            display: block;
+            animation: slideIn 0.3s ease-in;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .result-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .prediction-box {
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            color: white;
+            text-align: center;
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+        
+        .prediction-box.fraud {
+            background: #f44336;
+        }
+        
+        .prediction-box.legitimate {
+            background: #4caf50;
+        }
+        
+        .probability-item {
+            margin-bottom: 15px;
+        }
+        
+        .probability-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+        
+        .probability-bar {
+            width: 100%;
+            height: 25px;
+            background: #e0e0e0;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        .probability-fill-fraud {
+            background: #f44336;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+        
+        .probability-fill-legitimate {
+            background: #4caf50;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+        
+        .error {
+            background: #ffebee;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 5px;
+            display: none;
+        }
+        
+        .error.show {
+            display: block;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            color: #667eea;
+            padding: 20px;
+        }
+        
+        .loading.show {
+            display: block;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔐 Fraud Detection System</h1>
+            <p>Real-time financial transaction analysis</p>
+        </div>
+        
+        <div class="content">
+            <!-- Form Section -->
+            <div class="form-section">
+                <h2>Transaction Data</h2>
+                <form id="predictionForm">
+                    <!-- Time Input -->
+                    <div class="input-group">
+                        <label for="Time">Time (seconds since first transaction)</label>
+                        <input type="number" id="Time" name="Time" step="1" placeholder="0" value="0">
+                    </div>
+                    
+                    <!-- Amount Input -->
+                    <div class="input-group">
+                        <label for="Amount">Transaction Amount ($)</label>
+                        <input type="number" id="Amount" name="Amount" step="0.01" placeholder="0.00" required>
+                    </div>
+                    
+                    <!-- Features Grid -->
+                    <h3 style="margin-top: 25px; margin-bottom: 15px; color: #666; font-size: 0.95em;">Encrypted Features (V1-V28)</h3>
+                    <p style="margin-bottom: 15px; color: #999; font-size: 0.85em;">💡 Tip: Press ↓ Down Arrow key to move to next field</p>
+                    
+                    <!-- Sample Data Buttons -->
+                    <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                        <button type="button" onclick="loadFraudSample()" style="flex: 1; padding: 10px; background: #ff6b6b; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 0.9em;">
+                            📊 Load Fraud Sample
+                        </button>
+                        <button type="button" onclick="loadLegitSample()" style="flex: 1; padding: 10px; background: #4caf50; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 0.9em;">
+                            ✅ Load Legit Sample
+                        </button>
+                    </div>
+                    
+                    <div class="features-grid" id="featuresGrid"></div>
+                    
+                    <div class="button-group">
+                        <button type="submit" class="submit-btn">Analyze Transaction</button>
+                        <button type="reset" class="reset-btn">Clear All</button>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Result Section -->
+            <div class="result-section" id="resultSection">
+                <h2>Analysis Results</h2>
+                
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>Analyzing transaction...</p>
+                </div>
+                
+                <div class="error" id="error"></div>
+                
+                <div id="resultContent">
+                    <div class="prediction-box" id="predictionBox"></div>
+                    
+                    <div class="probability-item">
+                        <div class="probability-label">
+                            <span>Fraud Probability</span>
+                            <span id="fraudProb">0%</span>
+                        </div>
+                        <div class="probability-bar">
+                            <div class="probability-fill-fraud" id="fraudBar" style="width: 0%;">
+                                <span id="fraudPercentText"></span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="probability-item">
+                        <div class="probability-label">
+                            <span>Legitimate Probability</span>
+                            <span id="legitimateProb">0%</span>
+                        </div>
+                        <div class="probability-bar">
+                            <div class="probability-fill-legitimate" id="legitimateBar" style="width: 0%;">
+                                <span id="legitimatePercentText"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Generate feature inputs
+        const featuresGrid = document.getElementById('featuresGrid');
+        const allInputs = [];
+        
+        // Add Time input to inputs array
+        allInputs.push(document.getElementById('Time'));
+        
+        // Add Amount input to inputs array
+        allInputs.push(document.getElementById('Amount'));
+        
+        // Generate feature inputs
+        for (let i = 1; i <= 28; i++) {
+            const div = document.createElement('div');
+            div.className = 'input-group';
+            div.innerHTML = `
+                <label for="V${i}">V${i}</label>
+                <input type="number" id="V${i}" name="V${i}" step="any" placeholder="0.00" required>
+            `;
+            featuresGrid.appendChild(div);
+            allInputs.push(document.getElementById(`V${i}`));
+        }
+
+        // Arrow key navigation
+        allInputs.forEach((input, index) => {
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    if (index < allInputs.length - 1) {
+                        allInputs[index + 1].focus();
+                    }
+                } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    if (index > 0) {
+                        allInputs[index - 1].focus();
+                    }
+                }
+            });
+        });
+
+        // Sample data for fraud transaction
+        function loadFraudSample() {
+            document.getElementById('Time').value = '0';
+            document.getElementById('Amount').value = '3500';
+            
+            const fraudData = {
+                'V1': '2.5', 'V2': '3.5', 'V3': '-2.1', 'V4': '2.3', 'V5': '1.8',
+                'V6': '2.5', 'V7': '-2.3', 'V8': '3.1', 'V9': '1.5', 'V10': '-2.4',
+                'V11': '2.1', 'V12': '3.4', 'V13': '-2.5', 'V14': '1.9', 'V15': '2.6',
+                'V16': '-1.8', 'V17': '3.2', 'V18': '-2.1', 'V19': '1.7', 'V20': '-1.9',
+                'V21': '2.4', 'V22': '1.5', 'V23': '-1.8', 'V24': '2.3', 'V25': '-2.1',
+                'V26': '1.6', 'V27': '2.5', 'V28': '0.8'
+            };
+            
+            Object.keys(fraudData).forEach(key => {
+                document.getElementById(key).value = fraudData[key];
+            });
+            
+            alert('✅ Fraud sample data loaded! Click "Analyze Transaction" to test.');
+        }
+
+        // Sample data for legitimate transaction
+        function loadLegitSample() {
+            document.getElementById('Time').value = '0';
+            document.getElementById('Amount').value = '89.50';
+            
+            const legitData = {
+                'V1': '-1.4', 'V2': '-0.1', 'V3': '2.5', 'V4': '3.4', 'V5': '-0.7',
+                'V6': '-0.8', 'V7': '-0.6', 'V8': '-0.3', 'V9': '0.5', 'V10': '0.2',
+                'V11': '0.1', 'V12': '-0.5', 'V13': '-0.6', 'V14': '-1.0', 'V15': '-0.3',
+                'V16': '1.5', 'V17': '-0.5', 'V18': '0.2', 'V19': '0.0', 'V20': '0.4',
+                'V21': '0.3', 'V22': '0.0', 'V23': '0.3', 'V24': '-0.1', 'V25': '0.1',
+                'V26': '0.1', 'V27': '-0.2', 'V28': '0.0'
+            };
+            
+            Object.keys(legitData).forEach(key => {
+                document.getElementById(key).value = legitData[key];
+            });
+            
+            alert('✅ Legitimate sample data loaded! Click "Analyze Transaction" to test.');
+        }
+
+        // Form submission
+        document.getElementById('predictionForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const resultSection = document.getElementById('resultSection');
+            const loading = document.getElementById('loading');
+            const error = document.getElementById('error');
+            const resultContent = document.getElementById('resultContent');
+            
+            resultSection.classList.add('show');
+            loading.classList.add('show');
+            resultContent.style.display = 'none';
+            error.classList.remove('show');
+            
+            try {
+                const formData = new FormData(document.getElementById('predictionForm'));
+                const data = Object.fromEntries(formData);
+                
+                const response = await fetch('/api/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Prediction failed');
+                }
+                
+                const result = await response.json();
+                
+                loading.classList.remove('show');
+                resultContent.style.display = 'block';
+                
+                // Update prediction box
+                const predictionBox = document.getElementById('predictionBox');
+                if (result.fraud === 1) {
+                    predictionBox.className = 'prediction-box fraud';
+                    predictionBox.innerHTML = '⚠️ FRAUDULENT TRANSACTION';
+                } else {
+                    predictionBox.className = 'prediction-box legitimate';
+                    predictionBox.innerHTML = '✓ LEGITIMATE TRANSACTION';
+                }
+                
+                // Update probabilities
+                const fraudProb = (result.fraud_probability * 100).toFixed(2);
+                const legitimateProb = (result.legitimate_probability * 100).toFixed(2);
+                
+                document.getElementById('fraudProb').textContent = fraudProb + '%';
+                document.getElementById('fraudBar').style.width = fraudProb + '%';
+                document.getElementById('fraudPercentText').textContent = fraudProb + '%';
+                
+                document.getElementById('legitimateProb').textContent = legitimateProb + '%';
+                document.getElementById('legitimateBar').style.width = legitimateProb + '%';
+                document.getElementById('legitimatePercentText').textContent = legitimateProb + '%';
+                
+            } catch (err) {
+                loading.classList.remove('show');
+                error.classList.add('show');
+                error.textContent = '❌ Error: ' + err.message;
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+Flask==2.3.2
+Flask-SQLAlchemy==3.0.5
+mysql-connector-python==8.0.33
+pandas==1.5.3
+joblib==1.2.0
+scikit-learn==1.2.2
+numpy==1.24.3
+gunicorn==21.2.0
+python-dotenv==1.0.0
